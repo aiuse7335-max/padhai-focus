@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +19,8 @@ jobs:
         with:
           name: PadhaiFocus-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PadhaiFocus.apk
+          gh release create "v1.0-$GITHUB_RUN_NUMBER" PadhaiFocus.apk --title "Padhai Focus" --notes "Debug APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
