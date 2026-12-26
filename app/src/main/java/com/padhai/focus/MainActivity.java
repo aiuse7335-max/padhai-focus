@@ -23,12 +23,12 @@ public class MainActivity extends Activity {
       super.onDraw(c);
     }
   }
-  SharedPreferences p; TextView time; LinearLayout wheels, presets; NumberPicker[] np = new NumberPicker[3]; Button pick, start;
+  SharedPreferences p; TextView time; LinearLayout wheels, presets; NumberPicker[] np = new NumberPicker[3]; Button pick, start, bgButton; ImageView bg;
   Handler h = new Handler(Looper.getMainLooper());
   Runnable tick = new Runnable() { public void run() {
     long s = Math.max(0, (p.getLong("end", 0) - System.currentTimeMillis() + 999) / 1000);
     time.setText(String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
-    part = s == 0 ? 1f : Math.min(1f, s * 1000f / p.getLong("total", 1)); time.invalidate(); pick.setAlpha(s == 0 ? 1f : 0.4f); start.setAlpha(s == 0 ? 1f : 0.4f); pick.setEnabled(s == 0); start.setEnabled(s == 0); time.setVisibility(s > 0 ? View.VISIBLE : View.GONE); wheels.setVisibility(s > 0 ? View.GONE : View.VISIBLE); presets.setVisibility(s > 0 ? View.GONE : View.VISIBLE);
+    part = s == 0 ? 1f : Math.min(1f, s * 1000f / p.getLong("total", 1)); time.invalidate(); pick.setAlpha(s == 0 ? 1f : 0.4f); start.setAlpha(s == 0 ? 1f : 0.4f); pick.setEnabled(s == 0); bgButton.setEnabled(s == 0); bgButton.setAlpha(s == 0 ? 1f : 0.4f); start.setEnabled(s == 0); time.setVisibility(s > 0 ? View.VISIBLE : View.GONE); wheels.setVisibility(s > 0 ? View.GONE : View.VISIBLE); presets.setVisibility(s > 0 ? View.GONE : View.VISIBLE);
     h.postDelayed(this, 500);
   }};
 
@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
     presets = new LinearLayout(this); presets.setGravity(17);
     int d = (int) getResources().getDisplayMetrics().density;
     for (int m : new int[]{10, 15, 30}) {
-      Button c = new Button(this); c.setText("00:" + m + ":00"); c.setTextColor(0xFFFFFFFF);
+      Button c = new Button(this); c.setText("00:" + m + ":00"); c.setTextColor(0xFFFFFFFF); c.setTextSize(14); c.setPadding(0, 0, 0, 0); c.setSingleLine(true);
       android.graphics.drawable.GradientDrawable o = new android.graphics.drawable.GradientDrawable();
       o.setShape(android.graphics.drawable.GradientDrawable.OVAL); o.setColor(0xFF4C4C4C); c.setBackground(o);
       c.setOnClickListener(v -> { np[0].setValue(0); np[1].setValue(m); np[2].setValue(0); });
@@ -71,15 +71,78 @@ public class MainActivity extends Activity {
     l.addView(presets);
     pick = button(l, "Apps chuno", v -> choose());
     l.removeView(pick); pick.setText("+ Apps"); pick.setPadding(48, 16, 48, 16);
-    LinearLayout.LayoutParams side = new LinearLayout.LayoutParams(-2, -2); side.gravity = android.view.Gravity.END; l.addView(pick, 0, side);
+    bgButton = button(l, "BG badlo", v -> changeBg());
+    l.removeView(bgButton); bgButton.setPadding(48, 16, 48, 16);
+    LinearLayout top = new LinearLayout(this);
+    top.addView(bgButton, new LinearLayout.LayoutParams(-2, -2));
+    top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    top.addView(pick, new LinearLayout.LayoutParams(-2, -2));
+    l.addView(top, 0);
     button(l, "Permission on karo", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
     start = button(l, "Shuru karo", v -> begin());
     android.graphics.drawable.GradientDrawable go = new android.graphics.drawable.GradientDrawable();
     go.setColor(0xFF0381FE); go.setCornerRadius(80); start.setBackground(go); start.setTextColor(0xFFFFFFFF); start.setTypeface(null, 1);
     ScrollView sv = new ScrollView(this); sv.setFillViewport(true); sv.addView(l);
     FrameLayout frame = new FrameLayout(this); frame.setBackgroundColor(0xFF000000);
-    ImageView bg = new ImageView(this); bg.setImageResource(R.drawable.study_time_bg); bg.setAlpha(0.35f);
+    bg = new ImageView(this); showBg();
     frame.addView(bg, -1, -1); frame.addView(sv, -1, -1); setContentView(frame);
+    bold(frame);
+    if (b == null) new AlertDialog.Builder(this).setMessage(boldText("Padhai kar, padhne ka time ho gaya hai")).setPositiveButton("OK", null).show();
+  }
+
+  CharSequence boldText(String t) {
+    android.text.SpannableString x = new android.text.SpannableString(t);
+    x.setSpan(new android.text.style.StyleSpan(1), 0, t.length(), 0);
+    return x;
+  }
+
+  void bold(View v) {
+    if (v instanceof TextView) ((TextView) v).setTypeface(((TextView) v).getTypeface(), 1);
+    if (v instanceof android.view.ViewGroup) {
+      android.view.ViewGroup g = (android.view.ViewGroup) v;
+      for (int i = 0; i < g.getChildCount(); i++) bold(g.getChildAt(i));
+    }
+  }
+
+  java.io.File bgFile() { return new java.io.File(getFilesDir(), "bg"); }
+
+  void showBg() {
+    android.graphics.Bitmap m = bgFile().exists() ? load(bgFile()) : null;
+    if (m != null) { bg.setImageBitmap(m); bg.setScaleType(ImageView.ScaleType.CENTER_CROP); bg.setAlpha(0.5f); }
+    else { bg.setImageResource(R.drawable.study_time_bg); bg.setScaleType(ImageView.ScaleType.FIT_CENTER); bg.setAlpha(0.35f); }
+  }
+
+  android.graphics.Bitmap load(java.io.File f) {
+    try {
+      if (Build.VERSION.SDK_INT >= 28)
+        return android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(f), (dec, info, src) -> {
+          int big = Math.max(info.getSize().getWidth(), info.getSize().getHeight());
+          dec.setTargetSampleSize(Math.max(1, big / 2000));
+        });
+      android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+      o.inJustDecodeBounds = true; android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+      o.inSampleSize = Math.max(1, Math.max(o.outWidth, o.outHeight) / 2000); o.inJustDecodeBounds = false;
+      return android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+    } catch (Exception e) { return null; }
+  }
+
+  void changeBg() {
+    new AlertDialog.Builder(this).setItems(new CharSequence[]{boldText("Gallery se photo lagao"), boldText("Purani photo wapas lao")}, (d, i) -> {
+      if (i == 0) startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), 1);
+      else { bgFile().delete(); showBg(); }
+    }).show();
+  }
+
+  @Override protected void onActivityResult(int req, int res, Intent data) {
+    if (req != 1 || res != RESULT_OK || data == null || data.getData() == null) return;
+    java.io.File tmp = new java.io.File(getFilesDir(), "bg.tmp");
+    try (java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+         java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
+      byte[] buf = new byte[65536];
+      for (int n; (n = in.read(buf)) > 0;) out.write(buf, 0, n);
+    } catch (Exception e) { tmp.delete(); }
+    if (tmp.exists() && load(tmp) != null && tmp.renameTo(bgFile())) showBg();
+    else { tmp.delete(); Toast.makeText(this, "Photo nahi lagi, dusri chuno", Toast.LENGTH_SHORT).show(); }
   }
 
   void choose() {
@@ -113,7 +176,7 @@ public class MainActivity extends Activity {
         android.content.res.ColorStateList c = new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{0xFF0381FE, 0xFF777777});
         sw.setThumbTintList(c); sw.setTrackTintList(c);
         sw.setOnCheckedChangeListener((b, on) -> { if (on) sel.add(k); else sel.remove(k); p.edit().putStringSet("apps", new HashSet<>(sel)).apply(); });
-        row.addView(sw); return row;
+        row.addView(sw); bold(row); return row;
       }
     });
     Switch all = new Switch(this); all.setText("Sab apps"); all.setTextSize(18); all.setTextColor(0xFFFFFFFF); all.setPadding(20 * d, 8 * d, 20 * d, 16 * d);
@@ -125,6 +188,7 @@ public class MainActivity extends Activity {
     });
     root.addView(all);
     root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+    bold(title); bold(all);
     dlg.setContentView(root); dlg.show();
   }
 
@@ -135,9 +199,9 @@ public class MainActivity extends Activity {
     String err = on == null || !on.contains(getPackageName()) ? "Pehle permission on karo"
       : p.getStringSet("apps", new HashSet<String>()).isEmpty() ? "Pehle apps chuno"
       : sec < 60 || sec > 10800 ? "1 minute se 3 ghante tak chuno" : null;
-    if (err != null) { Toast.makeText(this, err, Toast.LENGTH_SHORT).show(); return; }
+    if (err != null) { Toast.makeText(this, boldText(err), Toast.LENGTH_SHORT).show(); return; }
     int total = sec;
-    new AlertDialog.Builder(this).setMessage(String.format(Locale.US, "%02d:%02d:%02d", total / 3600, total / 60 % 60, total % 60) + " tak stop nahi hoga. Blocked app kholne par +5 minute. Settings, Play Store aur uninstall bhi band rahenge. Calls chalu rahenge. Shuru karein?")
+    new AlertDialog.Builder(this).setMessage(boldText(String.format(Locale.US, "%02d:%02d:%02d", total / 3600, total / 60 % 60, total % 60) + " tak stop nahi hoga. Blocked app kholne par +5 minute. Settings, Play Store aur uninstall bhi band rahenge. Calls chalu rahenge. Shuru karein?"))
       .setPositiveButton("Haan", (d, w) -> p.edit().putLong("total", total * 1000L).putLong("end", System.currentTimeMillis() + total * 1000L).apply())
       .setNegativeButton("Nahi", null).show();
   }
