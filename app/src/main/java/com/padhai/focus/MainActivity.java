@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
   @Override public void onCreate(Bundle b) {
     super.onCreate(b);
     p = getSharedPreferences("f", MODE_PRIVATE);
-    LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(48, 96, 48, 48);
+    LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(48, 48, 48, 48);
     
     TextView head = new TextView(this); head.setText("PADHAI KAR, PADHNE KA TIME HO GAYA HAI"); head.setPadding(32, 48, 32, 48); head.setTextSize(28); head.setTextColor(0xFFFF2D2D); head.setShadowLayer(32, 0, 0, 0xFFFF0000); head.setGravity(17); l.addView(head);
     time = new Ring(this); time.setTextSize(56); time.setTextColor(0xFFFFFFFF); time.setTypeface(null, 1); time.setGravity(17); l.addView(time, new LinearLayout.LayoutParams(-1, (int) (260 * getResources().getDisplayMetrics().density)));
@@ -75,13 +75,16 @@ public class MainActivity extends Activity {
     l.addView(presets);
     pick = button(l, "Apps chuno", v -> choose());
     l.removeView(pick); pick.setText("+ Apps"); pick.setPadding(48, 16, 48, 16);
-    bgButton = button(l, "BG badlo", v -> changeBg());
+    bgButton = button(l, "BG BADLO", v -> changeBg());
     l.removeView(bgButton); bgButton.setPadding(48, 16, 48, 16);
     LinearLayout top = new LinearLayout(this);
     top.addView(bgButton, new LinearLayout.LayoutParams(-2, -2));
     top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
     top.addView(pick, new LinearLayout.LayoutParams(-2, -2));
     l.addView(top, 0);
+    if (getActionBar() != null) getActionBar().hide();
+    TextView appName = new TextView(this); appName.setText("PADHAI FOCUS"); appName.setTextSize(32); appName.setTextColor(0xFFFFFFFF); appName.setGravity(17); appName.setPadding(0, 0, 0, 32);
+    l.addView(appName, 0);
     perm = button(l, "Permission on karo", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
     perm.setTextSize(14); perm.setMinHeight(0); perm.setMinimumHeight(0); perm.setMinWidth(0); perm.setMinimumWidth(0); perm.setPadding(40, 16, 40, 16);
     LinearLayout.LayoutParams small = new LinearLayout.LayoutParams(-2, -2); small.gravity = android.view.Gravity.CENTER_HORIZONTAL; small.topMargin = 24; perm.setLayoutParams(small);
