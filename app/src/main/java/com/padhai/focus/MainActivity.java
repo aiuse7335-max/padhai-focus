@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     p = getSharedPreferences("f", MODE_PRIVATE);
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(48, 96, 48, 48);
     
-    TextView head = new TextView(this); head.setText("Padhai Focus\nPhone door, padhai paas"); head.setTextSize(22); head.setTextColor(0xFFE2EFEB); head.setGravity(17); l.addView(head);
+    TextView head = new TextView(this); head.setText("Padhai Focus\nPadhai kar, padhne ka time ho gaya hai"); head.setPadding(0, 24, 0, 24); head.setTextSize(22); head.setTextColor(0xFFE2EFEB); head.setGravity(17); l.addView(head);
     time = new Ring(this); time.setTextSize(56); time.setTextColor(0xFFFFFFFF); time.setTypeface(null, 1); time.setGravity(17); l.addView(time, new LinearLayout.LayoutParams(-1, (int) (260 * getResources().getDisplayMetrics().density)));
     wheels = new LinearLayout(this); wheels.setGravity(17);
     int[] max = {3, 59, 59}; String[] unit = {"Hours", "Minutes", "Seconds"};
@@ -55,7 +55,9 @@ public class MainActivity extends Activity {
       LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(17);
       TextView u = new TextView(this); u.setText(unit[i]); u.setTextColor(0xFF9E9E9E); u.setGravity(17); col.addView(u);
       np[i] = new NumberPicker(this); np[i].setMaxValue(max[i]);
-      np[i].setFormatter(v -> String.format(Locale.US, "%02d", v));
+      String[] shown = new String[max[i] + 1];
+      for (int v = 0; v <= max[i]; v++) shown[v] = String.format(Locale.US, "%02d", v);
+      np[i].setDisplayedValues(shown);
       if (android.os.Build.VERSION.SDK_INT >= 29) { np[i].setTextSize(90); np[i].setTextColor(0xFFFFFFFF); }
       col.addView(np[i]); wheels.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
     }
@@ -91,7 +93,6 @@ public class MainActivity extends Activity {
     bg = new ImageView(this); showBg();
     frame.addView(bg, -1, -1); frame.addView(sv, -1, -1); setContentView(frame);
     bold(frame);
-    if (b == null) new AlertDialog.Builder(this).setMessage(boldText("Padhai kar, padhne ka time ho gaya hai")).setPositiveButton("OK", null).show();
   }
 
   CharSequence boldText(String t) {
