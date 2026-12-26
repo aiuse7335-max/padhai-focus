@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     p = getSharedPreferences("f", MODE_PRIVATE);
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(48, 96, 48, 48);
     
-    TextView head = new TextView(this); head.setText("Padhai Focus\nPadhai kar, padhne ka time ho gaya hai"); head.setPadding(0, 24, 0, 24); head.setTextSize(22); head.setTextColor(0xFFE2EFEB); head.setGravity(17); l.addView(head);
+    TextView head = new TextView(this); head.setText("PADHAI KAR, PADHNE KA TIME HO GAYA HAI"); head.setPadding(32, 48, 32, 48); head.setTextSize(28); head.setTextColor(0xFFFF2D2D); head.setShadowLayer(32, 0, 0, 0xFFFF0000); head.setGravity(17); l.addView(head);
     time = new Ring(this); time.setTextSize(56); time.setTextColor(0xFFFFFFFF); time.setTypeface(null, 1); time.setGravity(17); l.addView(time, new LinearLayout.LayoutParams(-1, (int) (260 * getResources().getDisplayMetrics().density)));
     wheels = new LinearLayout(this); wheels.setGravity(17);
     int[] max = {3, 59, 59}; String[] unit = {"Hours", "Minutes", "Seconds"};
@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
     perm = button(l, "Permission on karo", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
     perm.setTextSize(14); perm.setMinHeight(0); perm.setMinimumHeight(0); perm.setMinWidth(0); perm.setMinimumWidth(0); perm.setPadding(40, 16, 40, 16);
     LinearLayout.LayoutParams small = new LinearLayout.LayoutParams(-2, -2); small.gravity = android.view.Gravity.CENTER_HORIZONTAL; small.topMargin = 24; perm.setLayoutParams(small);
-    start = button(l, "Shuru karo", v -> begin());
+    start = button(l, "Start", v -> begin());
     android.graphics.drawable.GradientDrawable go = new android.graphics.drawable.GradientDrawable();
     go.setColor(0xFF0381FE); go.setCornerRadius(80); start.setBackground(go); start.setTextColor(0xFFFFFFFF); start.setTypeface(null, 1);
     ScrollView sv = new ScrollView(this); sv.setFillViewport(true); sv.addView(l);
