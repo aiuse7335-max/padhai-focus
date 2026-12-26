@@ -23,12 +23,14 @@ public class MainActivity extends Activity {
       super.onDraw(c);
     }
   }
-  SharedPreferences p; TextView time; LinearLayout wheels, presets; NumberPicker[] np = new NumberPicker[3]; Button pick, start, bgButton; ImageView bg;
+  SharedPreferences p; TextView time; LinearLayout wheels, presets; NumberPicker[] np = new NumberPicker[3]; Button pick, start, bgButton, perm; ImageView bg;
   Handler h = new Handler(Looper.getMainLooper());
   Runnable tick = new Runnable() { public void run() {
     long s = Math.max(0, (p.getLong("end", 0) - System.currentTimeMillis() + 999) / 1000);
     time.setText(String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
     part = s == 0 ? 1f : Math.min(1f, s * 1000f / p.getLong("total", 1)); time.invalidate(); pick.setAlpha(s == 0 ? 1f : 0.4f); start.setAlpha(s == 0 ? 1f : 0.4f); pick.setEnabled(s == 0); bgButton.setEnabled(s == 0); bgButton.setAlpha(s == 0 ? 1f : 0.4f); start.setEnabled(s == 0); time.setVisibility(s > 0 ? View.VISIBLE : View.GONE); wheels.setVisibility(s > 0 ? View.GONE : View.VISIBLE); presets.setVisibility(s > 0 ? View.GONE : View.VISIBLE);
+    String on = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+    perm.setVisibility(on != null && on.contains(getPackageName()) ? View.GONE : View.VISIBLE);
     h.postDelayed(this, 500);
   }};
 
@@ -78,7 +80,9 @@ public class MainActivity extends Activity {
     top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
     top.addView(pick, new LinearLayout.LayoutParams(-2, -2));
     l.addView(top, 0);
-    button(l, "Permission on karo", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+    perm = button(l, "Permission on karo", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+    perm.setTextSize(14); perm.setMinHeight(0); perm.setMinimumHeight(0); perm.setMinWidth(0); perm.setMinimumWidth(0); perm.setPadding(40, 16, 40, 16);
+    LinearLayout.LayoutParams small = new LinearLayout.LayoutParams(-2, -2); small.gravity = android.view.Gravity.CENTER_HORIZONTAL; small.topMargin = 24; perm.setLayoutParams(small);
     start = button(l, "Shuru karo", v -> begin());
     android.graphics.drawable.GradientDrawable go = new android.graphics.drawable.GradientDrawable();
     go.setColor(0xFF0381FE); go.setCornerRadius(80); start.setBackground(go); start.setTextColor(0xFFFFFFFF); start.setTypeface(null, 1);
