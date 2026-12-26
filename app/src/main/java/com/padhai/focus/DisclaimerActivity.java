@@ -26,7 +26,7 @@ public class DisclaimerActivity extends Activity {
       + "• पहली बार 1 मिनट का timer लगाकर जाँच लें।", 16);
     Button yes = new Button(this); yes.setText("मैं समझ गया, आगे बढ़ें"); l.addView(yes);
     yes.setOnClickListener(v -> { getSharedPreferences("f", MODE_PRIVATE).edit().putBoolean("agreed", true).apply(); open(); });
-    Button no = new Button(this); no.setText("बाहर जाएँ"); l.addView(no);
+    Button no = new Button(this); no.setText("बाहर जाएँ"); LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-1, -2); gap.topMargin = 20 * d; l.addView(no, gap);
     no.setOnClickListener(v -> finish());
     ScrollView s = new ScrollView(this); s.addView(l); setContentView(s);
   }
