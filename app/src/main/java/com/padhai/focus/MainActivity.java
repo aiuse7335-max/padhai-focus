@@ -27,7 +27,8 @@ public class MainActivity extends Activity {
   Handler h = new Handler(Looper.getMainLooper());
   Runnable tick = new Runnable() { public void run() {
     long s = Math.max(0, (p.getLong("end", 0) - System.currentTimeMillis() + 999) / 1000);
-    time.setText(String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
+    time.setText(s >= 3600 ? String.format(Locale.US, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
+    time.setTextSize(s >= 3600 ? 44 : 56);
     part = s == 0 ? 1f : Math.min(1f, s * 1000f / p.getLong("total", 1)); time.invalidate(); pick.setAlpha(s == 0 ? 1f : 0.4f); start.setAlpha(s == 0 ? 1f : 0.4f); pick.setEnabled(s == 0); bgButton.setEnabled(s == 0); bgButton.setAlpha(s == 0 ? 1f : 0.4f); start.setEnabled(s == 0); time.setVisibility(s > 0 ? View.VISIBLE : View.GONE); wheels.setVisibility(s > 0 ? View.GONE : View.VISIBLE); presets.setVisibility(s > 0 ? View.GONE : View.VISIBLE);
     String on = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
     perm.setVisibility(on != null && on.contains(getPackageName()) ? View.GONE : View.VISIBLE);
@@ -50,7 +51,7 @@ public class MainActivity extends Activity {
     TextView head = new TextView(this); head.setText("PADHAI KAR, PADHNE KA TIME HO GAYA HAI"); head.setPadding(32, 48, 32, 48); head.setTextSize(28); head.setTextColor(0xFFFF2D2D); head.setShadowLayer(32, 0, 0, 0xFFFF0000); head.setGravity(17); l.addView(head);
     time = new Ring(this); time.setTextSize(56); time.setTextColor(0xFFFFFFFF); time.setTypeface(null, 1); time.setGravity(17); l.addView(time, new LinearLayout.LayoutParams(-1, (int) (260 * getResources().getDisplayMetrics().density)));
     wheels = new LinearLayout(this); wheels.setGravity(17);
-    int[] max = {3, 59, 59}; String[] unit = {"Hours", "Minutes", "Seconds"};
+    int[] max = {24, 59, 59}; String[] unit = {"Hours", "Minutes", "Seconds"};
     for (int i = 0; i < 3; i++) {
       LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(17);
       TextView u = new TextView(this); u.setText(unit[i]); u.setTextColor(0xFF9E9E9E); u.setGravity(17); col.addView(u);
@@ -59,6 +60,7 @@ public class MainActivity extends Activity {
       for (int v = 0; v <= max[i]; v++) shown[v] = String.format(Locale.US, "%02d", v);
       np[i].setDisplayedValues(shown);
       if (android.os.Build.VERSION.SDK_INT >= 29) { np[i].setTextSize(90); np[i].setTextColor(0xFFFFFFFF); }
+      np[i].setOnTouchListener((v, e) -> { v.getParent().requestDisallowInterceptTouchEvent(true); return false; });
       col.addView(np[i]); wheels.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
     }
     np[1].setValue(30); l.addView(wheels);
@@ -206,7 +208,7 @@ public class MainActivity extends Activity {
     int sec = np[0].getValue() * 3600 + np[1].getValue() * 60 + np[2].getValue();
     String err = on == null || !on.contains(getPackageName()) ? "Pehle permission on karo"
       : p.getStringSet("apps", new HashSet<String>()).isEmpty() ? "Pehle apps chuno"
-      : sec < 60 || sec > 10800 ? "1 minute se 3 ghante tak chuno" : null;
+      : sec < 60 || sec > 86400 ? "1 minute se 24 ghante tak chuno" : null;
     if (err != null) { Toast.makeText(this, boldText(err), Toast.LENGTH_SHORT).show(); return; }
     int total = sec;
     new AlertDialog.Builder(this).setMessage(boldText(String.format(Locale.US, "%02d:%02d:%02d", total / 3600, total / 60 % 60, total % 60) + " tak stop nahi hoga. Blocked app kholne par +5 minute. Settings, Play Store aur uninstall bhi band rahenge. Calls chalu rahenge. Shuru karein?"))

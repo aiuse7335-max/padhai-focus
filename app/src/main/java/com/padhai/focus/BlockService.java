@@ -16,7 +16,7 @@ public class BlockService extends AccessibilityService {
       long now = System.currentTimeMillis();
       if (now - last > 5000) {
         last = now;
-        p.edit().putLong("end", Math.min(p.getLong("end", 0) + 300000, now + 180 * 60000L)).apply();
+        p.edit().putLong("end", Math.min(p.getLong("end", 0) + 300000, now + 24 * 60 * 60000L)).apply();
         Toast.makeText(this, "Abhi padhai ka time hai! +5 minute", Toast.LENGTH_SHORT).show();
       }
     }

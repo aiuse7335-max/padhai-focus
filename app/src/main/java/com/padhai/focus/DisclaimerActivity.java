@@ -15,7 +15,7 @@ public class DisclaimerActivity extends Activity {
       + "यह app क्या करता है:\n"
       + "• Timer चलते समय आपके चुने हुए apps खुलने नहीं देता, और आपको home screen पर भेज देता है।\n"
       + "• उस दौरान Settings, Play Store और app install/uninstall भी बंद रहते हैं।\n"
-      + "• Block हुआ app खोलने की कोशिश पर timer में 5 मिनट जुड़ सकते हैं। बचा हुआ समय 3 घंटे से ज़्यादा नहीं होता।\n"
+      + "• Block हुआ app खोलने की कोशिश पर timer में 5 मिनट जुड़ सकते हैं। बचा हुआ समय 24 घंटे से ज़्यादा नहीं होता।\n"
       + "• Timer शुरू होने के बाद app में उसे रोकने का कोई button नहीं है।\n\n"
       + "Permission:\n"
       + "• App को Accessibility permission चाहिए। इससे उसे पता चलता है कि कौन-सा app खुला है।\n"
